@@ -1,0 +1,16 @@
+{
+  "name": "classic-atlas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A zoomable atlas of every map, built on your own computer from your own copy of the game.",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node atlas.mjs build",
+    "update": "node atlas.mjs update",
+    "serve": "node atlas.mjs serve",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": { "sharp": "^0.34.0" }
+}

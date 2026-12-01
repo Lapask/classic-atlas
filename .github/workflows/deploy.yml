@@ -1,0 +1,28 @@
+# Puts the page from main on Cloudflare Pages. The game data is never part of this: it is uploaded to its own
+# address from the maintainer's computer (see HOSTING.md). Does nothing until DEPLOY is set to "on".
+name: Deploy
+on:
+  workflow_run:
+    workflows: [Check]
+    branches: [main]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: deploy
+jobs:
+  deploy:
+    if: vars.DEPLOY == 'on' && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/guard.mjs
+      - run: node site/host.mjs page out
+      - run: npx -y wrangler@4 pages deploy out --project-name "$PROJECT" --branch main
+        env:
+          PROJECT: ${{ vars.PAGES_PROJECT }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

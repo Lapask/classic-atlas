@@ -1,0 +1,19 @@
+name: Something is wrong
+description: With the page, the layout or the build script
+body:
+  - type: markdown
+    attributes:
+      value: "**Please don't attach game files or screenshots of the maps.** The map's name and number is enough."
+  - type: textarea
+    attributes: { label: What happened, description: "And what you expected instead. For the script, paste what it printed." }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Map, description: "Name and number, if it is about one" }
+  - type: input
+    attributes: { label: System, description: "Windows, macOS or Linux, and the browser" }
+  - type: checkboxes
+    attributes:
+      label: Before sending
+      options:
+        - label: There are no game files, map pictures or personal details in this report
+          required: true

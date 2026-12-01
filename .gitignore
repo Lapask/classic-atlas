@@ -1,0 +1,9 @@
+node_modules/
+work/
+custom/
+art/
+.wrangler/
+.DS_Store
+*.log
+.env*
+.dev.vars
