@@ -113,11 +113,10 @@ node atlas.mjs build --edits ~/Downloads/classic-atlas-edits.json
 node atlas.mjs build --settings ~/Downloads/classic-atlas-settings.json
 ```
 
-They are used for every build after that. Giving a new file replaces the old one, so to keep earlier edits, export
-from a page that was built with them *and* merge (next line). `--reset` forgets both.
+They are used for every build after that, too. Each new edits file adds to the earlier ones; a new settings file replaces
+the old one. `--reset` forgets them all.
 
-To make edits part of the layout itself, so later exports add to them, use `node atlas.mjs merge <edits file>`. This
-changes the files in `data/`.
+To write edits into the layout itself (the files in `data/`), use `node atlas.mjs merge <edits file>`.
 
 **Background and icons:** this repository comes with a plain drawn sky, land and icon. To use your own, put files named
 `background.sky.webp`, `background.clouds.webp`, `background.islands.webp` or `icon-192.png` (and so on) in a folder named

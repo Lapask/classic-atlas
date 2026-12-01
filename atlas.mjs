@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The one script to run. `node atlas.mjs help` lists what it can do.
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline/promises';
 import { join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -8,7 +8,7 @@ import { ART, CUSTOM, ROOT, SITE, STATE, TEMP, WORK } from './build/paths.mjs';
 import { locate } from './build/locate.mjs';
 import { mustBeClosed } from './build/guard.mjs';
 import { cleanUp, copy, FOLDERS, plan } from './build/copy.mjs';
-import { applyEdits, customFile, loadLayout, readEdits, readSettings, saveLayout } from './build/edits.mjs';
+import { applyEdits, loadLayout, readEdits, readSettings, saveLayout } from './build/edits.mjs';
 import { serve } from './build/serve.mjs';
 
 const HELP = `Classic Atlas: builds the map page from your own copy of the game.
@@ -22,12 +22,13 @@ const HELP = `Classic Atlas: builds the map page from your own copy of the game.
 
   build and update also take:
     --data <folder>      where the game is, if it isn't found by itself
-    --edits <file>       lay edits exported from the page over the layout (kept in custom/)
+    --edits <file>       add edits exported from the page to the layout (kept in custom/)
     --settings <file>    use settings exported from the page as the defaults (kept in custom/)
     --reset              forget the edits and settings kept in custom/
     --dry-run            say what would happen, and stop
     --yes                don't ask before starting
 `;
+const CUSTOM_EDITS = join(CUSTOM, 'edits'), CUSTOM_SETTINGS = join(CUSTOM, 'settings.json');
 const size = (n) => (n > 1e9 ? `${(n / 1e9).toFixed(2)} GB` : `${Math.max(1, Math.round(n / 1e6))} MB`);
 const here = (p) => relative(ROOT, p) || '.';
 const { values: opt, positionals: [cmd = 'help', arg] } = parseArgs({
@@ -81,18 +82,18 @@ async function agreed() {
   return /^yes$/i.test(a.trim());
 }
 
-// Edits and settings given once are kept in custom/ and used for every build after.
+// Edits and settings given once are kept in custom/ and used for every build after. Each edits file adds to
+// the ones before it, in the order they were given.
 function custom() {
-  if (opt.reset) for (const f of ['edits.json', 'settings.json']) rmSync(join(CUSTOM, f), { force: true });
-  for (const [name, readIt] of [['edits', readEdits], ['settings', readSettings]]) {
-    if (!opt[name]) continue;
-    const from = resolve(opt[name]), to = join(CUSTOM, `${name}.json`);
-    readIt(from);
-    mkdirSync(CUSTOM, { recursive: true });
-    if (from !== to) copyFileSync(from, to);
+  if (opt.reset) { rmSync(CUSTOM_EDITS, { recursive: true, force: true }); rmSync(CUSTOM_SETTINGS, { force: true }); }
+  mkdirSync(CUSTOM_EDITS, { recursive: true });
+  const kept = () => readdirSync(CUSTOM_EDITS).filter((f) => /^\d{3}\.json$/.test(f)).sort().map((f) => join(CUSTOM_EDITS, f));
+  if (opt.edits) {
+    const text = readFileSync(resolve(opt.edits), 'utf8'), all = kept();
+    if (!all.some((f) => readFileSync(f, 'utf8') === text)) writeFileSync(join(CUSTOM_EDITS, `${String(all.length + 1).padStart(3, '0')}.json`), text);
   }
-  const e = customFile('edits.json'), s = customFile('settings.json');
-  return { edits: e && readEdits(e), settings: s && readSettings(s) };
+  if (opt.settings) writeFileSync(CUSTOM_SETTINGS, readFileSync(resolve(opt.settings)));
+  return { edits: kept().map(readEdits), settings: existsSync(CUSTOM_SETTINGS) ? readSettings(CUSTOM_SETTINGS) : null };
 }
 
 async function build(update) {
@@ -121,7 +122,7 @@ async function build(update) {
     const layout = loadLayout(), odd = [];
     result = await run({
       out: SITE, layout, defaults: settings, say,
-      before: edits && ((sizeOf) => { const r = applyEdits(layout, edits, sizeOf); odd.push(...r.odd.map((x) => `edits: ${x}`)); say(`your edits: ${Object.entries(r.done).filter(([, n]) => n).map(([k, n]) => `${n} ${k}`).join(', ') || 'nothing to change'}`); }),
+      before: (sizeOf) => { for (const e of edits) { const r = applyEdits(layout, e, sizeOf); odd.push(...r.odd.map((x) => `edits: ${x}`)); say(`your edits: ${Object.entries(r.done).filter(([, n]) => n).map(([k, n]) => `${n} ${k}`).join(', ') || 'nothing to change'}`); } },
     });
     result.odd.push(...odd);
     Object.assign(result.manifest, await backdrop(SITE, result.manifest));

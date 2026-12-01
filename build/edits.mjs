@@ -1,7 +1,7 @@
 // Layout data, and laying an "Export edits" file from the page over it.
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { CUSTOM, DATA } from './paths.mjs';
+import { DATA } from './paths.mjs';
 
 const read = (f) => JSON.parse(readFileSync(f, 'utf8'));
 const FILES = { positions: 'positions.json', hidden: 'hidden.json', returnTowns: 'return-towns.json', banners: 'banners.json', links: 'links.json', layout: 'layout.json' };
@@ -19,7 +19,6 @@ export function readSettings(file) {
   const { edit, hud, ...o } = s.options; // these two never start switched on
   return Object.fromEntries(Object.entries(o).filter(([, v]) => ['boolean', 'number', 'string'].includes(typeof v)));
 }
-export const customFile = (name) => { const f = join(CUSTOM, name); return existsSync(f) ? f : null; };
 
 // D: layout data, changed in place. sizeOf(id) -> [w, h] in world units, or null for an unknown map.
 // Returns the things that could not be applied.
