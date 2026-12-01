@@ -158,8 +158,8 @@ const routePanel = $('route');
 let endNpc = {}; // a, b: the NPC a route end was picked by
 const npcAt = (k, m) => (m && endNpc[k]?.m === m ? endNpc[k] : null);
 let routeOpen = false, routeWant = null; // routeWant: destination picked before a start
-routePanel.innerHTML = '<div class="rh"><span></span><button data-x aria-label="Close and clear the route" title="Close and clear the route">×</button></div>' +
-  [['a', 'From'], ['b', 'To']].map(([k, t]) => `<label>${t}<input data-end="${k}" type="search" placeholder="Find map or NPC" autocomplete="off" spellcheck="false"></label><div class="rl" data-list="${k}"></div>`).join('') + '<label class="rs" title="Adds one city scroll or nearest city scroll where it skips maps"><input type="checkbox" data-scrolls><span>Scroll teleports<em>City and nearest city scrolls</em></span></label><div class="rhint"></div><ol class="steps"></ol>';
+routePanel.innerHTML = '<div class="dragbar" data-drag="route" title="Drag to move, double-click to put back"></div><div class="rh"><span></span><button data-x aria-label="Close and clear the route" title="Close and clear the route">×</button></div>' +
+  [['a', 'From'], ['b', 'To']].map(([k, t]) => `<label>${t}<input data-end="${k}" type="search" placeholder="Find map or NPC" autocomplete="off" spellcheck="false"></label><div class="rl" data-list="${k}"></div>`).join('') + '<label class="rs" data-tip="scrolls"><input type="checkbox" data-scrolls><span>Scroll teleports<em>City and nearest city scrolls</em></span></label><div class="rhint"></div><ol class="steps"></ol>';
 const rEnd = (k) => routePanel.querySelector(`[data-end="${k}"]`), rList = (k) => routePanel.querySelector(`[data-list="${k}"]`);
 const routeFrom = () => route?.maps[0] ?? routeStart, routeTo = () => route?.maps.at(-1) ?? routeWant;
 function renderRoutePanel() {

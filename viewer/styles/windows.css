@@ -1,0 +1,31 @@
+/* Windows that can be moved */
+.dragbar { display: none; position: sticky; top: 0; z-index: 3; flex: none; height: 14px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.dragbar::before { content: ""; position: absolute; left: 50%; top: 5px; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: #6b5d4c; transition: background 0.12s, width 0.12s, margin 0.12s; }
+.dragbar:hover::before, .dragwin .top > .dragbar::before { background: var(--accent); width: 48px; margin-left: -24px; }
+@media (min-width: 701px) { html:not(.touch) .dragbar { display: block; } html:not(.touch) #hud { cursor: grab; } html:not(.touch) #areasum.wide { --bar: 14px; } }
+#msres > .dragbar { margin: -8px -8px 0; } #route > .dragbar, #mobsum > .dragbar, #areasum > .dragbar { margin: -8px -10px 0; top: -8px; } #areasum.wide > .dragbar { margin: 0 -8px; top: 0; } #help > .dragbar { margin: -14px -10px 4px; top: -14px; }
+#route > .dragbar, #mobsum > .dragbar, #areasum > .dragbar, #help > .dragbar { background: #1b1713; border-radius: 10px 10px 0 0; }
+body.mobmin #areasum.wide > .dragbar { margin: -8px -10px 0; }
+.dragwin, .dragwin * { cursor: grabbing !important; }
+.moved { position: fixed !important; left: var(--mx) !important; top: var(--my) !important; right: auto !important; bottom: auto !important; margin: 0; z-index: 12; max-height: calc(100vh - var(--my) - 4px) !important; }
+.moved.top { z-index: 13; } #help.moved { z-index: 14; } #optbox.moved { width: min(1040px, calc(100vw - 32px)); }
+
+/* Where to find mobs */
+#msres { width: 300px; } #mshead { gap: 8px; align-items: flex-start; } #mstitle { min-width: 0; overflow-wrap: anywhere; font-size: 14px; }
+#mswhat { display: flex; flex-wrap: wrap; gap: 4px; max-height: 84px; overflow: auto; overscroll-behavior: contain; flex: none; padding: 6px 4px 0; } #mswhat:empty { display: none; }
+#mswhat .ms { display: inline-flex; align-items: center; border: 1px solid rgba(240,193,74,0.45); border-radius: 999px; color: #f0c14a; background: rgba(240,193,74,0.1); padding-left: 8px; line-height: 20px; max-width: 100%; }
+#mswhat button { border: 0; background: none; color: inherit; padding: 0 7px 0 5px; font: inherit; line-height: 20px; cursor: pointer; } #mswhat button:hover { color: #fff; } #mswhat > button { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
+#mscount { color: var(--muted); padding: 6px 4px 0; line-height: 1.4; flex: none; } #mscount b { color: var(--text); font-weight: 600; } #mscount:empty { display: none; }
+#msfit { flex: none; } #msmaps { max-height: min(46vh, 420px); } #msmaps li { align-items: flex-start; padding: 4px; }
+#msmaps .nm small { display: block; overflow: hidden; text-overflow: ellipsis; font: 400 11.5px/1.35 ui-sans-serif, system-ui, sans-serif; color: var(--muted); }
+.touch #mswhat { display: none; }
+
+/* About, at the top of the help */
+#help .about { margin: 0 8px 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line); } #help .about h3 { margin: 0 0 4px; font: 600 16px/1.3 var(--serif); color: var(--text); } #help .about p { margin: 0; color: var(--text); font-size: 13px; line-height: 1.5; }
+
+/* What a setting does */
+#optip { position: fixed; z-index: 45; box-sizing: border-box; width: max-content; max-width: min(290px, calc(100vw - 8px)); padding: 8px 11px 9px; pointer-events: none; visibility: hidden; left: 0; top: 0; background: #2a221a; border: 1px solid var(--accent); border-radius: 8px; box-shadow: 0 10px 28px rgba(0,0,0,0.6); font-size: 12.5px; line-height: 1.45; color: var(--text); }
+#optip.open { visibility: visible; } #optip > b { display: block; font: 600 13.5px/1.3 var(--serif); color: var(--accent); margin-bottom: 3px; } #optip p { margin: 0; } #optip p + p { margin-top: 5px; }
+#msres > #mschips { flex: none; } /* the chips keep their height when the list below is long */
+#help .foot { display: flex; align-items: flex-end; gap: 16px; border-top: 1px solid var(--line); margin: 10px 8px 0; padding-top: 10px; } #help .foot > div { flex: 1; min-width: 0; } #help .foot p { margin: 0; padding: 0; border: 0; } #help .foot p + p { margin-top: 6px; } #help .foot p a { color: #f0c14a; }
+#help .gh { flex: none; display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border: 1px solid var(--line); border-radius: 8px; color: var(--text); font-size: 13px; text-decoration: none; } #help .gh:hover { border-color: #f0c14a; color: #f0c14a; } .touch #help .gh { min-height: 40px; }

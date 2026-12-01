@@ -39,6 +39,47 @@ function applyOpts() {
   invalidate();
 }
 
+// What each setting does, shown when it is pointed at: [heading, text]. A line break starts a new paragraph.
+const TIPS = {
+  mobs: ['Mobs', 'Draws each mob at its spawn points once you zoom in, and lists a map\'s mobs in a window when it fills the view.\nClick a mob to find every map that has it.'],
+  edges: ['Mob outlines', 'Draws an outline around each mob so it stands out from the scenery. Mobs you point at or search for stay marked either way.'],
+  npcs: ['NPCs', 'Draws NPCs where they stand once you zoom in. Their names show up closer, or when you point at one.'],
+  npcEdge: ['NPC outlines', 'Draws an outline around each NPC, so they are easy to tell from mobs and scenery.'],
+  grow: ['Grow when hovered', 'Makes the NPC under your pointer a little larger, so you can see which one you are about to pick.'],
+  floors: ['Floor / collision boundaries', 'Draws lines along what you can stand on, plus ropes and ladders, from the game\'s own collision data.'],
+  floorW: ['Boundary thickness', 'How thick the boundary lines are. 1× is normal.'],
+  crop: ['Crop to the map', 'Cuts off boundaries that run past the edge of the map\'s picture. Turn it off to see everything in the data, including parts out of view in the game.'],
+  glow: ['Map glow', '<b>Return town</b> colors each map by the town its return scroll goes to. Pointing at a map names that town.\n<b>Natural</b> is the same warm light on every map.\n<b>Off</b> removes the glow.'],
+  legend: ['Return town colors', 'The glow color of each town. A map without a colored glow has no return scroll town.'],
+  links: ['Lines between maps', 'Joins maps that lead to each other, by portal or by an NPC who takes you there. Point at a line to see where it goes, or click it to keep it lit.\nShortcuts within one map have their own switch.'],
+  lineW: ['Line thickness and color', 'How thick the lines between maps are, and their color. The color is for portal lines.'],
+  outW: ['Line outline', 'The dark edge that keeps lines readable over the maps: how wide it is, and its color. 0 px removes it.'],
+  dots: ['Portal and line dots', 'Draws a dot where each line starts and ends, and at portals with no portal picture. Pointing at a portal\'s dot or picture shows where it goes.'],
+  warps: ['Shortcuts', 'Dashed arrows for teleports that stay within one map. Red ones are traps and green ones are the safe way, where that is known.'],
+  portals: ['Portals', '<b>In-game</b> draws the portal picture wherever the game shows one, and a dot for hidden or unusual portals.\n<b>Blue dots</b> marks every portal with a dot.'],
+  blue: ['Blue tint', 'Tints the portal picture a stronger blue so it stands out. Turn it off for the game\'s own colors.'],
+  bg: ['Background', '<b>Sky</b> shows the night sky and the islands behind the maps.\n<b>Solid</b> is one plain color you can pick, which is easier on the eyes and on slower computers.'],
+  bgBlur: ['Blur the sky up close', 'Softens the sky and islands as you zoom in, so they don\'t compete with the maps.'],
+  blurBg: ['Blur map scenery up close', 'Softens the scenery inside each map but keeps platforms and objects sharp, so mobs, NPCs and portals stand out. Can be slower on some computers.'],
+  banners: ['City and island banners', 'The scroll banners that name cities and islands while you are zoomed out. A banner goes away once the map\'s own name fits.'],
+  names: ['Map names', 'Shows a map\'s name in its corner once the map is large enough on screen to fit it.'],
+  scale: ['Pixel distance scale', 'A ruler along the bottom showing distance in game pixels, with the zoom level. At 100%, one pixel on screen is one pixel in the game.'],
+  scrolls: ['Scroll teleports', 'Lets a route use one return scroll, to a certain city or to the nearest one, when that means passing through fewer maps.\nYou still need to own the scroll.'],
+  hud: ['Performance stats', 'A small window with the frame rate, how much is being drawn and loaded, and memory used. Handy if the map feels slow.'],
+  skeleton: ['Skeleton mode', 'Hides pictures, mobs, NPCs and backgrounds, and shows floor and collision boundaries, teleports and map names. The fastest way to view the world.\nYour other options come back when you turn it off.'],
+  hiddenMaps: ['Show unused game file maps', 'Shows maps that are in the game files but not used in the game, as far as we know: tests, events and leftovers. They are faded, in a block at the bottom right.'],
+  edit: ['Edit mode (local)', 'Lets you drag maps, line ends and banners, hide maps and change return towns. Ctrl+Z (Cmd+Z on a Mac) undoes.\nChanges are saved in this browser only, so nobody else sees them. Export them to keep or share them.'],
+  hide: ['Hide or show selected maps', 'Hides the maps you selected with Ctrl+click, or shows them again. X does the same, for the map under your pointer if none are selected.'],
+  export: ['Export edits', 'Saves every change you made as classic-atlas-edits.json, to keep, share, or build into your own copy.'],
+  lefty: ['Buttons on the left', 'Moves the round buttons to the left side, for using the atlas with your left hand.'],
+  dblTap: ['Double-tap to zoom', 'Zooms in where you tap twice.'],
+  listMin: ['Start mob lists closed', 'Shows only the title of a mob list until you open it, leaving more room for the map.'],
+  buzz: ['Vibrate on tap and hold', 'A short buzz when a tap and hold is noticed.'],
+  reset: ['Reset all options', 'Puts every option here back to its default, after asking. Map edits are kept.'],
+  save: ['Export settings', 'Saves all your options as classic-atlas-settings.json, to use in another browser or share. Map edits are not included.'],
+  load: ['Import settings', 'Loads options from an exported settings file. This replaces all your current options.'],
+};
+
 // The options window. Each row: kind, option, label, extras. `need` greys a row out until it applies.
 const OPT_ROWS = [
   ['Maps and mobs', 'a', [
@@ -49,23 +90,23 @@ const OPT_ROWS = [
     ['sw', 'grow', 'Grow when hovered', { need: () => opts.npcs, sub: 1, cls: 'mouse' }],
     ['sw', 'floors', 'Floor / Collision Boundaries', { key: 'F' }],
     ['line', 'floorW', 'Line', { need: () => opts.floors, sub: 1 }],
-    ['sw', 'crop', 'Crop to the map', { need: () => opts.floors, sub: 1, title: 'Hides boundaries that run past the edge of the map.' }],
-    ['seg', 'glow', 'Map glow', { of: [['town', 'Return town'], ['night', 'Natural'], ['none', 'Off']], key: 'T', title: 'Return town colors each map by the town its return scroll goes to.' }],
+    ['sw', 'crop', 'Crop to the map', { need: () => opts.floors, sub: 1 }],
+    ['seg', 'glow', 'Map glow', { of: [['town', 'Return town'], ['night', 'Natural'], ['none', 'Off']], key: 'T' }],
     ['legend'],
   ]],
   ['Lines, arrows and teleports', 'b', [
-    ['sw', 'links', 'Lines between maps', { key: 'L', title: 'Portals and NPC teleports. Shortcuts inside a map have their own switch.' }],
+    ['sw', 'links', 'Lines between maps', { key: 'L' }],
     ['line', 'lineW', 'Line', { col: 'lineCol', need: () => opts.links, sub: 1 }],
     ['line', 'outW', 'Outline', { col: 'outCol', need: () => opts.links, sub: 1 }],
     ['sw', 'dots', 'Portal and line dots'],
-    ['sw', 'warps', 'Shortcuts', { key: 'W', title: 'Teleports that stay within one map.' }],
-    ['seg', 'portals', 'Portals', { of: [['sprite', 'In-game'], ['dots', 'Blue dots']], title: 'In-game uses the portal picture wherever the game shows one.' }],
-    ['sw', 'blue', 'Blue tint', { need: () => opts.portals === 'sprite', sub: 1, title: 'Tints the portal picture so it stands out.' }],
+    ['sw', 'warps', 'Shortcuts', { key: 'W' }],
+    ['seg', 'portals', 'Portals', { of: [['sprite', 'In-game'], ['dots', 'Blue dots']] }],
+    ['sw', 'blue', 'Blue tint', { need: () => opts.portals === 'sprite', sub: 1 }],
   ]],
   ['Display', 'c', [
     ['seg', 'bg', 'Background', { of: [['sky', 'Sky'], ['solid', 'Solid']], col: 'bgCol' }],
     ['sw', 'bgBlur', 'Blur the sky up close', { need: () => opts.bg === 'sky', sub: 1 }],
-    ['sw', 'blurBg', 'Blur map scenery up close', { title: 'Softens the scenery behind platforms, so mobs and portals stand out.' }],
+    ['sw', 'blurBg', 'Blur map scenery up close'],
     ['sw', 'banners', 'City and island banners'],
     ['sw', 'names', 'Map names'],
     ['sw', 'scale', 'Pixel distance scale'],
@@ -78,22 +119,22 @@ const OPT_ROWS = [
   ]],
   ['Advanced and experimental', 'e', [
     ['sw', 'hud', 'Performance stats', { key: 'H' }],
-    ['sw', 'skeleton', 'Skeleton mode', { title: 'Hides pictures, mobs, NPCs and backgrounds, and shows floor and collision boundaries, teleports and map names. Your other options come back when you turn it off.' }],
+    ['sw', 'skeleton', 'Skeleton mode'],
     ['sw', 'hiddenMaps', 'Show unused game file maps'],
-    ['sw', 'edit', 'Edit mode (local)', { title: 'Move maps, adjust lines and change return towns. Changes are saved in this browser.' }],
+    ['sw', 'edit', 'Edit mode (local)'],
     ['edits'],
   ]],
 ];
 const UNDO = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v5h5M4.600 10a8 8 0 1 1-.6 5"/></svg>';
 function buildOpts() {
   const row = ([kind, k, label, x = {}]) => {
-    const cls = `or${x.sub ? ' sub' : ''}${x.cls ? ' ' + x.cls : ''}`, tip = x.title ? ` title="${x.title}"` : '', key = x.key ? `<kbd>${x.key}</kbd>` : '';
+    const cls = `or${x.sub ? ' sub' : ''}${x.cls ? ' ' + x.cls : ''}`, tip = TIPS[k] ? ` data-tip="${k}"` : '', key = x.key ? `<kbd>${x.key}</kbd>` : '';
     const color = (c) => `<input type="color" data-c="${c}" aria-label="${label} color">`, undo = (...ks) => `<button class="undo" data-undo="${ks}" title="Back to the default" aria-label="${label}: back to the default">${UNDO}</button>`;
     if (kind === 'sw') return `<div class="${cls}" data-row="${k}"${tip}><button class="sw" role="switch" data-sw="${k}">${label}${key}</button></div>`;
     if (kind === 'seg') return `<div class="${cls} seg" data-row="${k}"${tip}><span>${label}${key}</span><div role="group" aria-label="${label}">${x.of.map(([v, t]) => `<button data-seg="${k}" data-v="${v}">${t}</button>`).join('')}</div>${x.col ? color(x.col) + undo(x.col) : ''}</div>`;
-    if (kind === 'line') return `<div class="${cls} ln" data-row="${k}"><span>${label}</span><input type="range" data-r="${k}" min="${RANGES[k][0]}" max="${RANGES[k][1]}" step="${RANGES[k][2]}" aria-label="${k === 'floorW' ? 'Boundary' : label} thickness"><output></output>${x.col ? color(x.col) : ''}${undo(k, ...(x.col ? [x.col] : []))}</div>`;
-    if (kind === 'legend') return `<div class="leg">${TOWNS.map((t) => `<span><i style="background:${t.color}"></i>${esc(t.name)}</span>`).join('')}</div>`;
-    return `<div id="edits"><button class="act" id="bHide" title="Hide or show the selected maps (X)">Hide or show selected maps</button><button class="act" id="bExport" title="Save every change to classic-atlas-edits.json">Export edits</button></div>`;
+    if (kind === 'line') return `<div class="${cls} ln" data-row="${k}"${tip}><span>${label}</span><input type="range" data-r="${k}" min="${RANGES[k][0]}" max="${RANGES[k][1]}" step="${RANGES[k][2]}" aria-label="${k === 'floorW' ? 'Boundary' : label} thickness"><output></output>${x.col ? color(x.col) : ''}${undo(k, ...(x.col ? [x.col] : []))}</div>`;
+    if (kind === 'legend') return `<div class="leg" data-tip="legend">${TOWNS.map((t) => `<span><i style="background:${t.color}"></i>${esc(t.name)}</span>`).join('')}</div>`;
+    return `<div id="edits"><button class="act" id="bHide" data-tip="hide">Hide or show selected maps</button><button class="act" id="bExport" data-tip="export">Export edits</button></div>`;
   };
   $('optgrid').innerHTML = OPT_ROWS.filter(([, id]) => id !== 'd' || touchUI).map(([t, id, rows]) => `<section class="s-${id}"><h3>${t}</h3><div class="rows">${rows.map(row).join('')}</div></section>`).join('');
 }

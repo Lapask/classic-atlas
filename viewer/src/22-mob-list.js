@@ -1,6 +1,7 @@
 // Mob summary: once a clicked map fills most of the view and Mobs is on, a panel lists how many
 // spawns of each mob it has. Hover a row to pick those mobs out on the map.
 const mobPanel = $('mobsum');
+const DRAGBAR = (id) => `<div class="dragbar" data-drag="${id}" title="Drag to move, double-click to put back"></div>`;
 let mobHi = null, mobKey = '';
 const span = (t) => (t < 0 ? 'Never' : !t ? '~7.6 s' : t < 60 ? t + ' s' : t < 3600 ? t / 60 + ' min' : t / 3600 + ' h');
 const respawn = (ms, n) => [...new Set(ms.flatMap((m) => (m.mobKinds.some((k) => k[0] === n) ? m.mobTimes[n] ?? [0] : [])))].sort((a, b) => a - b).map((t) => (t ? `<i>${span(t)}</i>` : span(t))).join(', ');
@@ -135,7 +136,7 @@ function updateMobSummary() {
   const counts = new Map();
   for (const mob of ov.mobs) counts.set(mob.n, (counts.get(mob.n) || 0) + 1);
   const rows = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  html = mobTable(m, rows, ov.mobs.length, minBtn());
+  html = DRAGBAR('mobsum') + mobTable(m, rows, ov.mobs.length, minBtn());
   mobPanel.innerHTML = html;
   markMobRows();
   mobPanel.style.display = 'block';

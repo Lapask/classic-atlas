@@ -21,7 +21,7 @@ function goPlace(key) {
   for (const m of ms) { x0 = Math.min(x0, m.x); y0 = Math.min(y0, m.y); x1 = Math.max(x1, m.x + m.w); y1 = Math.max(y1, m.y + m.h); }
   focusMap = null;
   const pad = sheetUI() ? 16 : 28, res = $('msres').getBoundingClientRect();
-  const l = pad, t = $('bar').getBoundingClientRect().bottom + pad, r = (!sheetUI() && res.width ? res.left : vw) - pad, b = vh - (sheetUI() ? sheetH + 62 : 0) - pad;
+  const l = pad, t = $('bar').getBoundingClientRect().bottom + pad, r = (!sheetUI() && res.width && !$('msres').classList.contains('moved') ? res.left : vw) - pad, b = vh - (sheetUI() ? sheetH + 62 : 0) - pad;
   const w = Math.max(80, r - l), h = Math.max(80, b - t), s = Math.max(MIN_S(), Math.min(MAX_S, w / (x1 - x0), h / (y1 - y0)));
   flyTo((x0 + x1) / 2 - (l + w / 2 - vw / 2) / s, (y0 + y1) / 2 - (t + h / 2 - vh / 2) / s, s, 800);
 }

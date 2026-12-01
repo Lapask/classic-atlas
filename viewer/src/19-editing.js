@@ -31,7 +31,7 @@ function renderArea() {
   for (const m of ms) for (const [n, c] of m.mobKinds) { const r = sum.get(n) ?? sum.set(n, [0, 0]).get(n); r[0]++; r[1] += c; total += c; }
   const rows = [...sum].sort((a, b) => b[1][1] - a[1][1] || a[0].localeCompare(b[0]));
   const s = (n, w) => `${n.toLocaleString()} ${w}${n === 1 ? '' : 's'}`;
-  el.innerHTML = `<div class="ah"><span>${ms.length === 1 ? esc(ms[0].name) : `Mobs in ${s(ms.length, 'map')}`}</span>${ms.length > 1 ? `<button class="by" data-by>${areaBy ? 'Combined' : 'By map'}</button>` : ''}${minBtn()}<button data-x aria-label="Clear highlight" title="Clear highlight">×</button></div>` + (areaBy ? areaCards(ms) : rows.length
+  el.innerHTML = `${DRAGBAR('areasum')}<div class="ah"><span>${ms.length === 1 ? esc(ms[0].name) : `Mobs in ${s(ms.length, 'map')}`}</span>${ms.length > 1 ? `<button class="by" data-by>${areaBy ? 'Combined' : 'By map'}</button>` : ''}${minBtn()}<button data-x aria-label="Clear highlight" title="Clear highlight">×</button></div>` + (areaBy ? areaCards(ms) : rows.length
     ? overview(total, rows.length, ms) + `<table><tr><th>Mob</th><th>Respawn</th>${ms.length > 1 ? '<th>Maps</th>' : ''}<th>Spawns</th></tr>${rows.map(([n, r]) => `<tr data-n="${esc(n)}"${mobMaps(n).length ? ' class="go" title="Show or hide every map with this mob"' : ''}><td>${esc(n)}</td><td class="rs">${respawn(ms, n)}</td>${ms.length > 1 ? `<td>${r[0]}</td>` : ''}<td>${r[1]}</td></tr>`).join('')}</table>`
     : '<div class="mt">No mob spawns</div>');
   el.scrollTop = 0;

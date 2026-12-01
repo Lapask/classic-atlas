@@ -136,6 +136,10 @@ To write edits into the layout itself (the files in `data/`), use `node atlas.mj
 
 After changing something in `viewer/`, `node atlas.mjs page` puts the page together again without the game files.
 
+## Thanks
+
+[MeowDB](https://meowdb.com/), whose research and organization helped in planning and developing this atlas.
+
 ## License
 
 The code and layout are free software under the [GNU AGPL, version 3 or later](LICENSE): use, change and share them, but
