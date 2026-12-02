@@ -1,7 +1,7 @@
 // ------------------------------------------------------------------ 2D overlay (styled after the quest plan boards)
 //
 // Links:    portal-to-portal lines, a dark casing under a warm line, with a dot where each one lands
-// Portals:  ringed targets. Blue = normal, gold = leads to another region, grey = map not saved.
+// Portals:  the game's portal picture, or a glowing diamond where there is none. Blue = normal, gold = leads to another region, grey = map not saved.
 //           On a route (or while hovering), green = where you arrive, red = where you leave.
 // Warps:    in-map shortcuts as dashed gold lines with chevrons (red = trap, green = safe path).
 // Route:    shift-click two maps. Red arrows run from the entry portal to the exit portal in each map,
@@ -61,16 +61,17 @@ function drawPortalPic(m, x, y, kind, hot) {
   }
   ctx.drawImage(!opts.blue && plainPic?.naturalWidth ? plainPic : portalPic, x - PP.ox * z, y - PP.oy * z, PP.w * z, PP.h * z);
 }
+// A portal with no picture of its own: a small glowing diamond in the colour of its kind.
 function drawPortal(x, y, kind, u, hot) {
   const [inner, outer, glow] = PORTAL[kind];
   const k = u * (hot ? 1.25 : 1);
-  const disc = (r, c) => { ctx.beginPath(); ctx.arc(x, y, r * k, 0, Math.PI * 2); ctx.fillStyle = c; ctx.fill(); };
-  disc(15, glow);
-  disc(11, 'rgba(0,0,0,0.8)');
-  disc(10, outer);
-  disc(6, '#0a0a0a');
-  disc(5, inner);
-  disc(2, '#0a0a0a');
+  const gem = (r, c) => { ctx.beginPath(); ctx.moveTo(x, y - r * k); ctx.lineTo(x + r * k * 0.8, y); ctx.lineTo(x, y + r * k); ctx.lineTo(x - r * k * 0.8, y); ctx.closePath(); ctx.fillStyle = c; ctx.fill(); };
+  gem(16, glow);
+  gem(11.5, 'rgba(0,0,0,0.8)');
+  gem(10, inner);
+  gem(5.5, outer);
+  ctx.beginPath(); ctx.moveTo(x - 2.5 * k, y - 3.5 * k); ctx.lineTo(x, y - 7 * k); ctx.lineTo(x + 1.2 * k, y - 5.3 * k); ctx.closePath(); // a glint on the upper face
+  ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.fill();
 }
 
 function strokeCased(path, w, color, casing, dash, out = 1) {

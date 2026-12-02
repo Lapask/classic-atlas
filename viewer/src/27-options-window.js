@@ -54,7 +54,7 @@ const TIPS = {
   links: ['Lines between maps', 'Joins maps that lead to each other, by portal or by an NPC who takes you there. Point at a line to see where it goes, or click it to keep it lit.\nShortcuts within one map have their own switch.'],
   lineW: ['Line thickness and color', 'How thick the lines between maps are, and their color. The color is for portal lines.'],
   outW: ['Line outline', 'The dark edge that keeps lines readable over the maps: how wide it is, and its color. 0 px removes it.'],
-  dots: ['Portal and line dots', 'Draws a dot where each line starts and ends, and at portals with no portal picture. Pointing at a portal\'s dot or picture shows where it goes.'],
+  dots: ['Portal and line dots', 'Draws a dot where each line starts and ends, and a diamond at portals with no portal picture. Pointing at a portal\'s diamond or picture shows where it goes.'],
   warps: ['Shortcuts', 'Dashed arrows for teleports that stay within one map. Red ones are traps and green ones are the safe way, where that is known.'],
   portals: ['Portals', '<b>In-game</b> draws the portal picture wherever the game shows one, and a dot for hidden or unusual portals.\n<b>Blue dots</b> marks every portal with a dot.'],
   blue: ['Blue tint', 'Tints the portal picture a stronger blue so it stands out. Turn it off for the game\'s own colors.'],
